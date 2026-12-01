@@ -4,11 +4,14 @@
 <?php
 require_once "koneksi.php";
 
-
+// Kata kunci pencarian (dari URL: data.php?q=...)
 $q = isset($_GET["q"]) ? trim($_GET["q"]) : "";
 
+// Status hasil hapus (dari hapus.php)
+$status = isset($_GET["status"]) ? $_GET["status"] : "";
+
 if ($q !== "") {
-    
+    // Escape karakter khusus LIKE agar % dan _ dianggap teks biasa
     $q_aman = str_replace(array("\\", "%", "_"), array("\\\\", "\\%", "\\_"), $q);
     $kata   = "%" . $q_aman . "%";
 
@@ -40,6 +43,12 @@ $jumlah_data = mysqli_num_rows($hasil);
 <body>
 <div class="container">
     <h1>Data Anggota Perpustakaan</h1>
+
+    <?php if ($status === "hapus_sukses") { ?>
+        <p class="sukses">Data anggota berhasil dihapus.</p>
+    <?php } elseif ($status === "hapus_gagal") { ?>
+        <p class="gagal">Data anggota gagal dihapus.</p>
+    <?php } ?>
 
     <div class="toolbar">
         <form class="form-cari" action="data.php" method="get" role="search">
@@ -78,12 +87,13 @@ $jumlah_data = mysqli_num_rows($hasil);
                     <th>No. HP</th>
                     <th>Jenis Anggota</th>
                     <th>Alamat</th>
+                    <th>Aksi</th>
                 </tr>
             </thead>
             <tbody>
             <?php if ($jumlah_data === 0) { ?>
                 <tr>
-                    <td colspan="6" class="kosong">
+                    <td colspan="7" class="kosong">
                         <?php echo ($q !== "")
                             ? "Tidak ada data yang cocok. Coba kata kunci lain."
                             : "Belum ada data anggota."; ?>
@@ -98,6 +108,17 @@ $jumlah_data = mysqli_num_rows($hasil);
                     <td><?php echo htmlspecialchars($row['no_hp']); ?></td>
                     <td><?php echo htmlspecialchars($row['jenis_anggota']); ?></td>
                     <td><?php echo htmlspecialchars($row['alamat']); ?></td>
+
+
+                    <td>
+                            <a class="btn btn-bahaya btn-kecil"
+                               href="hapus.php?id=<?php echo (int)$row['id']; ?>"
+                               onclick="return confirm('Apakah Anda yakin ingin menghapus data ini?');">Hapus</a>
+                       
+                            <a class="btn btn-bahaya btn-kecil"
+                               href=edit_anggota.php?id=<?php echo (int)$row['id']; ?>"
+                               onclick="return confirm('Apakah Anda yakin ingin mengedit data ini');">edit</a>
+                    </td>
                 </tr>
                 <?php } ?>
             <?php } ?>
