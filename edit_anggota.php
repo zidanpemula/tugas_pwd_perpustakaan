@@ -4,7 +4,7 @@
 <?php
 require_once "koneksi.php";
 
-$id = $_GET['id'];
+$id = (int)($_GET['id'] ?? 0);
 
 $query = "SELECT * FROM anggota WHERE id = ?";
 $stmt = mysqli_prepare($koneksi, $query);

@@ -2,8 +2,9 @@
     250302045 
     pert10-->
 <?php
+session_start();
 require_once "koneksi.php";
-
+require_once "auth.php";
 // Kata kunci pencarian (dari URL: data.php?q=...)
 $q = isset($_GET["q"]) ? trim($_GET["q"]) : "";
 
@@ -46,6 +47,8 @@ $jumlah_data = mysqli_num_rows($hasil);
 
     <?php if ($status === "hapus_sukses") { ?>
         <p class="sukses">Data anggota berhasil dihapus.</p>
+    <?php } elseif ($status === "update_sukses") { ?>
+        <p class="sukses">Data anggota berhasil diperbarui.</p>
     <?php } elseif ($status === "hapus_gagal") { ?>
         <p class="gagal">Data anggota gagal dihapus.</p>
     <?php } ?>
@@ -63,8 +66,8 @@ $jumlah_data = mysqli_num_rows($hasil);
         </form>
 
         <div>
-            <a href="index.php" class="btn btn-abu">Beranda</a>
             <a href="form_anggota.php" class="btn">+ Tambah Anggota</a>
+            <a href="logout.php" class="btn btn-bahaya">Logout</a>
         </div>
     </div>
 
@@ -76,6 +79,7 @@ $jumlah_data = mysqli_num_rows($hasil);
             Total <strong><?php echo $jumlah_data; ?></strong> anggota
         <?php } ?>
     </p>
+    
 
     <div class="tabel-wrap">
         <table>
@@ -116,7 +120,7 @@ $jumlah_data = mysqli_num_rows($hasil);
                                onclick="return confirm('Apakah Anda yakin ingin menghapus data ini?');">Hapus</a>
                        
                             <a class="btn btn-bahaya btn-kecil"
-                               href=edit_anggota.php?id=<?php echo (int)$row['id']; ?>"
+                               href="edit_anggota.php?id=<?php echo (int)$row['id']; ?>"
                                onclick="return confirm('Apakah Anda yakin ingin mengedit data ini');">edit</a>
                     </td>
                 </tr>
@@ -126,6 +130,8 @@ $jumlah_data = mysqli_num_rows($hasil);
         </table>
     </div>
 </div>
+
+
 </body>
 </html>
 <?php
